@@ -9,7 +9,7 @@ Only in the home server, set in `config.json`:
 
 - sends the wave emoji after Discord's own "X joined" message
 - posts joins and leaves in the mod log channel
-- `/say`, for the bot owner
+- `/invite`, and `/say` for the bot owner
 
 Each command is one file in the `commands` folder. Delete a file to remove that command.
 
