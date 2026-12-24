@@ -1,6 +1,6 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { Client, Events, GatewayIntentBits, MessageFlags, MessageType, Partials, escapeMarkdown } = require("discord.js");
+const { Client, Events, GatewayIntentBits, MessageFlags, MessageType, Partials, Status, escapeMarkdown } = require("discord.js");
 const { guildId, modlogChannelId, emojis } = require("./config.json");
 
 // Read .env if there is one. Hosts that set variables in a dashboard don't need the file.
@@ -121,7 +121,7 @@ function fail(error) {
   if (/disallowed intent|privileged intent/i.test(error.message)) {
     console.error("Discord refused the connection: switch on Server Members Intent on the Bot page of the Developer Portal.");
   } else {
-    console.error("Couldn't log in:", error.message);
+    console.error("Can't stay connected to Discord:", error.message);
   }
   process.exit(1);
 }
@@ -132,4 +132,17 @@ client.on(Events.ShardError, (error) => {
   if (/disallowed intent/i.test(error.message)) fail(error);
   console.error("Connection error:", error.message);
 });
+
+// One slip in a command shouldn't take the whole bot down
+process.on("unhandledRejection", (error) => console.error("Something went wrong, carrying on:", error));
+
+// If Discord drops the bot for good, or it can't reconnect, stop so that start.js can start it afresh
+client.on(Events.ShardDisconnect, ({ code }) => fail(new Error(`Discord closed the connection (code ${code})`)));
+let lastOnline = Date.now();
+setInterval(() => {
+  const { shards } = client.ws;
+  if (shards.size && shards.every((shard) => shard.status === Status.Ready)) lastOnline = Date.now();
+  else if (Date.now() - lastOnline > 5 * 60 * 1000) fail(new Error("offline for 5 minutes"));
+}, 30 * 1000);
+
 client.login(token).catch(fail);

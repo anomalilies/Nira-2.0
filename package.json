@@ -6,7 +6,7 @@
   "private": true,
   "license": "ISC",
   "scripts": {
-    "start": "node index.js"
+    "start": "node start.js"
   },
   "engines": {
     "node": "24.x"

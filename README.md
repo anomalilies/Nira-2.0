@@ -32,6 +32,8 @@ You don't need to install anything on your own computer for this.
 5. In **Resources**, switch the **worker** dyno on. If a **web** dyno is listed, switch it off: the bot isn't a website, so Heroku would keep restarting it.
 6. Open **More > View logs**. You should see `YourBot#1234 activated!`, plus a warning if something needs fixing.
 
+If the bot crashes, `start.js` restarts it after a few seconds and writes the reason in the logs.
+
 Run only one worker, and don't run the bot on your computer at the same time, or everything gets posted twice.
 
 ## 3. Turn on the fishing game (optional)

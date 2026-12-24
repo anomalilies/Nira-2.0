@@ -26,16 +26,17 @@ module.exports = {
     const collector = message.createMessageComponentCollector({ filter, max: 1, time: 60000 });
 
     collector.on("collect", async (i) => {
+      const update = (data) => i.update(data).catch((error) => console.error("/akinator button failed:", error.message));
       if (i.customId === "yes") {
         embed.setColor("#3ea45d").setFooter({ text: "Great! I guessed correctly. I love playing with you!" });
-        await i.update({ embeds: [embed], components: [] });
+        await update({ embeds: [embed], components: [] });
       } else if (i.customId === "no") {
         altResponse
           .setColor("#ec4447")
           .setDescription("I'm 100% sure your character is...\n\nDimelo Tony (Musician)")
           .setThumbnail("https://raw.githubusercontent.com/anomalilies/Nira-chan/main/Images/Dimelo%20Tony.jpg")
           .setFooter({ text: "You have no choice in the matter; This is correct." });
-        await i.update({ embeds: [altResponse], components: [] });
+        await update({ embeds: [altResponse], components: [] });
       }
     });
   },
