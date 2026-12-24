@@ -1,0 +1,72 @@
+// The fishing game's database. Without a DATABASE_URL the game is switched off and the rest of the bot still works
+const { Pool } = require("pg");
+
+const url = process.env.DATABASE_URL?.trim();
+const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url ?? "");
+const pool = url
+  ? // Heroku's databases use certificates that can't be checked, hence rejectUnauthorized
+    new Pool({ connectionString: url, max: 5, connectionTimeoutMillis: 15000, ssl: local ? false : { rejectUnauthorized: false } })
+  : null;
+pool?.on("error", (error) => console.error("Database connection dropped:", error.message)); // reconnects by itself
+
+const COOLDOWN = 2 * 60 * 60; // seconds
+const TYPES = ["trash", "common", "uncommon", "rare", "legendary"];
+
+async function setup() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS fishy (
+      user_id      TEXT PRIMARY KEY,
+      total_fish   INTEGER NOT NULL DEFAULT 0,
+      fish_gifted  INTEGER NOT NULL DEFAULT 0,
+      times_fished INTEGER NOT NULL DEFAULT 0,
+      biggest_fish INTEGER NOT NULL DEFAULT 0,
+      ${TYPES.map((type) => `${type} INTEGER NOT NULL DEFAULT 0`).join(", ")},
+      last_fish    TIMESTAMPTZ
+    )`);
+}
+
+async function getStats(userId) {
+  const { rows } = await pool.query("SELECT * FROM fishy WHERE user_id = $1", [userId]);
+  return rows[0];
+}
+
+// When someone can next fish, as a Unix time in seconds, or null if they can fish now
+function nextFish(stats) {
+  if (!stats?.last_fish) return null;
+  const next = Math.ceil(new Date(stats.last_fish).getTime() / 1000) + COOLDOWN;
+  return next * 1000 > Date.now() ? next : null;
+}
+
+// Use up someone's turn. One statement, so running /fishy twice at once can't get around the wait
+async function takeTurn(userId, gifted) {
+  const { rows } = await pool.query(
+    `INSERT INTO fishy (user_id, times_fished, fish_gifted, last_fish) VALUES ($1, 1, $2, now())
+     ON CONFLICT (user_id) DO UPDATE SET
+       times_fished = fishy.times_fished + 1,
+       fish_gifted = fishy.fish_gifted + $2,
+       last_fish = now()
+     WHERE fishy.last_fish IS NULL OR fishy.last_fish <= now() - make_interval(secs => $3)
+     RETURNING user_id`,
+    [userId, gifted, COOLDOWN],
+  );
+  return rows.length > 0;
+}
+
+// Give someone a catch, and return their new total
+async function addCatch(userId, type, amount) {
+  if (!TYPES.includes(type)) throw new Error(`Unknown catch type ${type}`);
+  const { rows } = await pool.query(
+    `INSERT INTO fishy (user_id, total_fish, biggest_fish, ${type}) VALUES ($1, $2, $2, 1)
+     ON CONFLICT (user_id) DO UPDATE SET
+       total_fish = fishy.total_fish + $2,
+       biggest_fish = GREATEST(fishy.biggest_fish, $2),
+       ${type} = fishy.${type} + 1
+     RETURNING total_fish`,
+    [userId, amount],
+  );
+  return rows[0].total_fish;
+}
+
+const deleteStats = (userId) => pool.query("DELETE FROM fishy WHERE user_id = $1", [userId]);
+
+module.exports = { enabled: Boolean(pool), TYPES, setup, getStats, nextFish, takeTurn, addCatch, deleteStats };
