@@ -1,11 +1,15 @@
 # Nira lite
 
-Nira-chan, trimmed down for one server:
+Nira-chan, trimmed down. In every server:
+
+- slash commands (`/help` lists them)
+- the fishing game, if you give it a database. Scores and the two-hour wait are shared by all servers, but each leaderboard shows only that server's members
+
+Only in the home server, set in `config.json`:
 
 - sends the wave emoji after Discord's own "X joined" message
 - posts joins and leaves in the mod log channel
-- slash commands, in your server only (`/help` lists them)
-- the fishing game, if you give it a database
+- `/say`, for the bot owner
 
 Each command is one file in the `commands` folder. Delete a file to remove that command.
 
@@ -43,7 +47,7 @@ It needs a Postgres database to remember everyone's fish. Either:
 - **Neon (free plan):** make a project at https://neon.com, copy its connection string (it starts with `postgresql://`), and add it on Heroku under **Settings > Reveal Config Vars** as `DATABASE_URL`. Treat it like a password.
 - **Heroku Postgres (paid):** in your app's **Resources** tab, add **Heroku Postgres** on the **Essential 0** plan. Heroku sets `DATABASE_URL` for you.
 
-The bot restarts by itself, makes its own table, and adds `/fishy`, `/fishystats`, `/fishytimer` and `/deletefishy`. The logs should say `Fishing database ready`. Without a database those four commands stay hidden.
+The bot restarts by itself, makes its own table, and adds `/fishy`, `/fishystats`, `/fishytimer`, `/fishyleaderboard` and `/deletefishy`. The logs should say `Fishing database ready`. Without a database those five commands stay hidden.
 
 It stores each player's Discord user ID, their fishing scores and when they last fished. Players can erase theirs with `/deletefishy`.
 

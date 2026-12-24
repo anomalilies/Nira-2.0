@@ -1,6 +1,17 @@
 const fs = require("node:fs");
 const path = require("node:path");
-const { Client, Events, GatewayIntentBits, MessageFlags, MessageType, Partials, Status, escapeMarkdown } = require("discord.js");
+const {
+  ApplicationIntegrationType,
+  Client,
+  Events,
+  GatewayIntentBits,
+  InteractionContextType,
+  MessageFlags,
+  MessageType,
+  Partials,
+  Status,
+  escapeMarkdown,
+} = require("discord.js");
 const { guildId, modlogChannelId, emojis } = require("./config.json");
 
 // Read .env if there is one. Hosts that set variables in a dashboard don't need the file.
@@ -63,11 +74,19 @@ client.on(Events.GuildMemberRemove, (member) =>
 const commands = new Map();
 for (const file of fs.readdirSync(path.join(__dirname, "commands")).filter((name) => name.endsWith(".js"))) {
   const command = require(path.join(__dirname, "commands", file));
-  if (!command.needsDatabase || db.enabled) commands.set(command.data.name, command);
+  if (command.needsDatabase && !db.enabled) continue;
+  // Servers only: not in DMs, and not for people who add the app to just their own account
+  command.data.setContexts(InteractionContextType.Guild).setIntegrationTypes(ApplicationIntegrationType.GuildInstall);
+  commands.set(command.data.name, command);
 }
 
 client.on(Events.InteractionCreate, async (interaction) => {
-  if (!interaction.isChatInputCommand() || !interaction.inCachedGuild()) return;
+  if (!interaction.isChatInputCommand()) return;
+  if (!interaction.inCachedGuild()) {
+    // The commands were added but the bot wasn't, which happens when an invite link leaves out the bot scope
+    const content = "I'm not in this server properly yet. Please ask an admin to add me again.";
+    return interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
+  }
 
   try {
     await commands.get(interaction.commandName)?.execute(interaction, commands);
@@ -82,13 +101,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
 client.once(Events.ClientReady, async () => {
   console.log(`${client.user.tag} activated!`);
 
-  const guild = client.guilds.cache.get(guildId);
-  if (!guild) {
-    console.warn(`Not in the server with ID ${guildId}. Invite the bot, or fix guildId in config.json.`);
-    return;
-  }
-  console.log(`Watching ${guild.name}`);
-
   if (db.enabled) {
     try {
       await db.setup();
@@ -101,11 +113,22 @@ client.once(Events.ClientReady, async () => {
   }
 
   try {
-    await guild.commands.set([...commands.values()].map((command) => command.data));
-    console.log(`${commands.size} slash commands ready`);
+    const all = [...commands.values()];
+    await client.application.commands.set(all.filter((command) => !command.homeOnly).map((command) => command.data));
+    // Home-only commands. This also clears the copies from when every command was only in this server
+    await client.guilds.cache.get(guildId)?.commands.set(all.filter((command) => command.homeOnly).map((command) => command.data));
+    console.log(`${commands.size} slash commands ready in ${client.guilds.cache.size} server(s)`);
   } catch (error) {
     console.warn(`Couldn't set up the slash commands (${error.message}). Try inviting the bot again with the README link.`);
   }
+
+  // The wave and the join/leave log only work in the home server
+  const guild = client.guilds.cache.get(guildId);
+  if (!guild) {
+    console.warn(`Not in the server with ID ${guildId}. Invite the bot, or fix guildId in config.json.`);
+    return;
+  }
+  console.log(`Watching ${guild.name}`);
 
   if (!guild.systemChannel) {
     console.warn("No system messages channel is set in Server Settings, so there's nothing to wave at.");

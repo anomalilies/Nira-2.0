@@ -67,6 +67,15 @@ async function addCatch(userId, type, amount) {
   return rows[0].total_fish;
 }
 
+// Everyone with fish, highest first
+async function getTop(limit, offset) {
+  const { rows } = await pool.query(
+    "SELECT user_id, total_fish FROM fishy WHERE total_fish > 0 ORDER BY total_fish DESC, user_id LIMIT $1 OFFSET $2",
+    [limit, offset],
+  );
+  return rows;
+}
+
 const deleteStats = (userId) => pool.query("DELETE FROM fishy WHERE user_id = $1", [userId]);
 
-module.exports = { enabled: Boolean(pool), TYPES, setup, getStats, nextFish, takeTurn, addCatch, deleteStats };
+module.exports = { enabled: Boolean(pool), TYPES, setup, getStats, getTop, nextFish, takeTurn, addCatch, deleteStats };
