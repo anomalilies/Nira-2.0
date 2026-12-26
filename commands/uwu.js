@@ -30,6 +30,7 @@ function uwuify(text) {
 }
 
 module.exports = {
+  anywhere: true,
   data: new SlashCommandBuilder()
     .setName("uwu")
     .setDescription("Uwu-ify your message!")
@@ -39,6 +40,9 @@ module.exports = {
   async execute(interaction) {
     const content = uwuify(interaction.options.getString("message")).slice(0, 2000);
     const { name, iconURL } = getAuthorData(interaction);
+
+    // Webhooks only work in the channels of servers Nira is in. In DMs, threads and other servers, she says it herself
+    if (!interaction.inCachedGuild() || !interaction.channel?.fetchWebhooks) return interaction.reply(content);
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     return sendAs(interaction, { content, username: name, avatarURL: iconURL });
