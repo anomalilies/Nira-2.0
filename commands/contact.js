@@ -9,7 +9,7 @@ module.exports = {
   async execute(interaction) {
     // In the home server, point to the support channel. Everywhere else, link to the server
     const home = interaction.guild.id === guildId;
-    const where = home ? `ask in <#${supportChannelId}>` : "**through the support server found below**:";
+    const where = home ? `ask in <#${supportChannelId}>.` : "**through the support server found below**:";
 
     const embed = new EmbedBuilder()
       .setColor(colour)
