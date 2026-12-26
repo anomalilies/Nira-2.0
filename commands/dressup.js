@@ -132,7 +132,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
               ...(choice.locked
                 ? { description: `🔒 ${SHOP[itemFor[choice.i]].price} fishy to unlock` }
                 : choice.worn && !ALWAYS_ON.includes(category)
-                  ? { description: "Wearing now. Pick again to remove" }
+                  ? { description: "Wearing now. Select again to remove" }
                   : {}),
             })),
           ),
