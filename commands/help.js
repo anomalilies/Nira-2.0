@@ -5,7 +5,7 @@ module.exports = {
   data: new SlashCommandBuilder().setName("help").setDescription("List all commands."),
   async execute(interaction, commands) {
     const list = [...commands.values()]
-      .filter(({ data }) => data.name !== "say")
+      .filter(({ data, onlyIn }) => data.name !== "say" && (!onlyIn || onlyIn === interaction.guildId))
       .map(({ data }) => `\`/${data.name}\`: ${data.description}`)
       .join("\n");
 

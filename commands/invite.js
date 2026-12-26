@@ -1,8 +1,8 @@
 const { SlashCommandBuilder } = require("discord.js");
-const { invite } = require("../config.json");
+const { guildId, invite } = require("../config.json");
 
 module.exports = {
-  homeOnly: true,
+  onlyIn: guildId,
   data: new SlashCommandBuilder().setName("invite").setDescription("Get the invite link to this server."),
   async execute(interaction) {
     return interaction.reply(`https://discord.gg/${interaction.guild.vanityURLCode ?? invite}`);

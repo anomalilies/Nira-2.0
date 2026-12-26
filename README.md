@@ -12,6 +12,8 @@ Only in the home server, set in `config.json`:
 - posts joins and leaves in the mod log channel
 - `/invite`, and `/say` for the bot owner
 
+To keep a command to one server, give its file an `onlyIn` server ID, like `commands/uncle.js`.
+
 Each command is one file in the `commands` folder. Delete a file to remove that command.
 
 ## 1. Create the bot

@@ -116,6 +116,19 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
+// Commands with an "onlyIn" server ID exist in that server and nowhere else
+async function addServerCommands(guild) {
+  const own = [...commands.values()].filter((command) => guild && command.onlyIn === guild.id);
+  if (!own.length) return;
+  try {
+    await guild.commands.set(own.map((command) => command.data));
+    console.log(`Only in ${guild.name}: ${own.map((command) => `/${command.data.name}`).join(", ")}`);
+  } catch (error) {
+    console.warn(`Couldn't add commands to ${guild.name} (${error.message}).`);
+  }
+}
+client.on(Events.GuildCreate, addServerCommands); // when Nira is added to a server later on
+
 // Say on startup if something is set up wrong, rather than failing quietly later
 client.once(Events.ClientReady, async () => {
   console.log(`${client.user.tag} activated!`);
@@ -133,9 +146,8 @@ client.once(Events.ClientReady, async () => {
 
   try {
     const all = [...commands.values()];
-    await client.application.commands.set(all.filter((command) => !command.homeOnly).map((command) => command.data));
-    // Home-only commands. This also clears the copies from when every command was only in this server
-    await client.guilds.cache.get(guildId)?.commands.set(all.filter((command) => command.homeOnly).map((command) => command.data));
+    await client.application.commands.set(all.filter((command) => !command.onlyIn).map((command) => command.data));
+    for (const id of new Set(all.map((command) => command.onlyIn).filter(Boolean))) await addServerCommands(client.guilds.cache.get(id));
     console.log(`${commands.size} slash commands ready in ${client.guilds.cache.size} server(s)`);
   } catch (error) {
     console.warn(`Couldn't set up the slash commands (${error.message}). Try inviting the bot again with the README link.`);

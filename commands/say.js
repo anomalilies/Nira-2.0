@@ -1,8 +1,8 @@
 const { MessageFlags, SlashCommandBuilder } = require("discord.js");
-const { ownerId } = require("../config.json");
+const { guildId, ownerId } = require("../config.json");
 
 module.exports = {
-  homeOnly: true,
+  onlyIn: guildId,
   data: new SlashCommandBuilder()
     .setName("say")
     .setDescription("Let Nira speak her mind.")
