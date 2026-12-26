@@ -95,6 +95,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
       ),
     );
     if (pages > 1) {
+      lines.push("Use ◀ ▶ to change pages");
       buttons.push(
         button("turn", "◀", ButtonStyle.Secondary, "back").setDisabled(page === 0),
         button("turn", "▶", ButtonStyle.Secondary, "next").setDisabled(page >= pages - 1),
