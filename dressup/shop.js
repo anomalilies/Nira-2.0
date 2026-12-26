@@ -9,7 +9,7 @@ const SHOP = {
   necklace: { name: "necklaces", price: 100, match: (name) => name === "necklace" },
   beret: { name: "berets", price: 200, match: (name, i) => name === "hat" && i < firstHat + 3 },
   headphones: { name: "headphones", price: 250, match: (name) => name === "headphones" },
-  cap: { name: "baseball caps", price: 300, match: (name, i) => name === "hat" && i >= firstHat + 3 },
+  cap: { name: "baseball caps", price: 200, match: (name, i) => name === "hat" && i >= firstHat + 3 },
 };
 const firstHat = ACCESSORIES.findIndex(({ name }) => name === "hat");
 
