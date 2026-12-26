@@ -15,7 +15,7 @@ const { SHOP, itemFor } = require("../dressup/shop");
 const { fromFileName, toFileName } = require("../dressup/state");
 
 // Everyone keeps these. They can be swapped, but not taken off
-const ALWAYS_ON = Object.keys(blank()); // head, eyes, eyebrows, mouth, body, arms and shoes
+const ALWAYS_ON = Object.keys(blank()).filter((id) => id !== "eyebrows"); // head, eyes, mouth, body, arms and shoes
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // What someone has unlocked and can spend. Without a database everything is free
@@ -164,7 +164,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
         ...(category
           ? [
               button("random", `🎲 Randomise ${TABS.find(({ id }) => id === category).name}`, ButtonStyle.Primary, "tab").setDisabled(stuck),
-              button("random", "🎲 Everything", ButtonStyle.Secondary, "all"),
+              button("random", "🎲 Randomise everything", ButtonStyle.Secondary, "all"),
             ]
           : [button("random", "🎲 Randomise", ButtonStyle.Primary, "all")]),
         button("done", "Done", ButtonStyle.Success),
@@ -223,11 +223,11 @@ async function update(interaction, state) {
   } else if (action === "pick" && extra.startsWith(`${view.category}-`)) {
     const i = Number(interaction.values[0]);
     const choice = list(view.outfit, view.category, view.wallet).find((item) => item.i === i);
-    if (choice?.locked) {
+    if (choice?.locked && !choice.worn) {
       const { name: item, price } = SHOP[itemFor[i]];
       if (view.wallet.balance >= price) {
         view.buying = i;
-        view.notice = `🔒 Unlock **${item}** in every colour? You'd keep them for good.`;
+        view.notice = `🔒 Unlock **${item}** in every colour and style? You'd keep them for good.`;
       } else {
         view.notice = `🔒 **${capital(item)}** cost ${price} fishy. You need ${price - view.wallet.balance} more, so get \`/fishy\`!`;
       }

@@ -1,9 +1,14 @@
 const { ACCESSORIES } = require("./rules");
 
-// Accessories people unlock with fishy. One price covers every colour, and both sides.
-// An average catch is about 50. Glasses, hearing aids, the wheelchair, eyepatches and hijabs should always stay free
+// Accessories people unlock with fishy. One price covers every colour and style, and both sides.
+// An average catch is about 50. Glasses, hearing aids, the wheelchair and hijabs should always stay free
 const SHOP = {
+  clips: { name: "hair clips", price: 25, match: (name) => name.endsWith("hair clips") },
+  headbands: { name: "headbands", price: 30, match: (name) => name === "headband" },
+  bows: { name: "bows", price: 40, match: (name) => name === "left bow" || name === "right bow" },
   frills: { name: "frill headbands", price: 50, match: (name) => name === "frill headband" },
+  eyepatch: { name: "eyepatches", price: 50, match: (name) => name === "eyepatch" },
+  earrings: { name: "earrings", price: 75, match: (name) => name.endsWith("earring") },
   sidebows: { name: "side bows", price: 75, match: (name) => name.endsWith("side bow") },
   flowers: { name: "flowers", price: 100, match: (name) => name.endsWith("flower") },
   necklace: { name: "necklaces", price: 100, match: (name) => name === "necklace" },
