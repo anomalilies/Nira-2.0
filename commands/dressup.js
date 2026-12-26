@@ -16,6 +16,8 @@ const { fromFileName, toFileName } = require("../dressup/state");
 
 // Everyone keeps these. They can be swapped, but not taken off
 const ALWAYS_ON = Object.keys(blank()).filter((id) => id !== "eyebrows"); // head, eyes, mouth, body, arms and shoes
+// Category names. These are the website's, apart from any that Nira says differently
+const NAMES = { ...Object.fromEntries(TABS.map(({ id, name }) => [id, name])), fringe: "fringe/bangs" };
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // What someone has unlocked and can spend. Without a database everything is free
@@ -106,7 +108,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
       new StringSelectMenuBuilder()
         .setCustomId(id("open"))
         .setPlaceholder("Change something...")
-        .addOptions(TABS.map((tab) => ({ label: capital(tab.name), value: tab.id, default: tab.id === category }))),
+        .addOptions(TABS.map((tab) => ({ label: capital(NAMES[tab.id]), value: tab.id, default: tab.id === category }))),
     ),
   ];
   const lines = [`**${escapeMarkdown(name)}**'s character`];
@@ -163,7 +165,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
         ...buttons,
         ...(category
           ? [
-              button("random", `🎲 Randomise ${TABS.find(({ id }) => id === category).name}`, ButtonStyle.Primary, "tab").setDisabled(stuck),
+              button("random", `🎲 Randomise ${NAMES[category]}`, ButtonStyle.Primary, "tab").setDisabled(stuck),
               button("random", "🎲 Randomise everything", ButtonStyle.Secondary, "all"),
             ]
           : [button("random", "🎲 Randomise", ButtonStyle.Primary, "all")]),
