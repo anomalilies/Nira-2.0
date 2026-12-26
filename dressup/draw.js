@@ -54,7 +54,7 @@ function tile({ i, worn, blocked, locked }, category, place, label) {
   return (
     `<rect x="${x + 5}" y="${y + 5}" width="${TILE - 10}" height="${TILE - 10}" rx="18" fill="${worn ? PALE : "#fff"}" stroke="${worn ? PINK : "#ddd"}" stroke-width="${worn ? 6 : 3}"/>` +
     `<g opacity="${blocked ? 0.2 : locked ? 0.5 : 1}">${art}</g>` +
-    `<rect x="${x + 11}" y="${y + 11}" width="${label > 9 ? 50 : 34}" height="34" rx="10" fill="#fff" opacity="0.9"/>` +
+    `<rect x="${x + 11}" y="${y + 11}" width="${label > 9 ? 50 : 34}" height="34" rx="10" fill="${worn ? PALE : "#fff"}" opacity="0.9"/>` +
     number(label, x + 17, y + 16, blocked ? "#bbb" : PINK) +
     (locked ? padlock(x + TILE - 44, y + 12) : "")
   );
