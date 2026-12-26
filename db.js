@@ -54,7 +54,7 @@ async function takeTurn(userId, gifted) {
   return rows.length > 0;
 }
 
-// Give someone a catch, and return their new total
+// Give someone a catch, and return how many fishy they have to spend now
 async function addCatch(userId, type, amount) {
   if (!TYPES.includes(type)) throw new Error(`Unknown catch type ${type}`);
   const { rows } = await pool.query(
@@ -63,10 +63,10 @@ async function addCatch(userId, type, amount) {
        total_fish = fishy.total_fish + $2,
        biggest_fish = GREATEST(fishy.biggest_fish, $2),
        ${type} = fishy.${type} + 1
-     RETURNING total_fish`,
+     RETURNING total_fish - fish_spent AS current`,
     [userId, amount],
   );
-  return rows[0].total_fish;
+  return rows[0].current;
 }
 
 // Everyone with fish, highest first

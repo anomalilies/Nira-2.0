@@ -38,14 +38,14 @@ module.exports = {
     if (!top.length) return interaction.editReply("Nobody here has caught anything yet. Try `/fishy`!");
 
     let position = "You haven't caught anything yet. Try `/fishy`!";
-    if (yourPlace) position = `You're **#${yourPlace}** with **${you.total_fish}** fishy`;
-    else if (you?.total_fish) position = `You have **${you.total_fish}** fishy, but you're too far down to place yet`;
+    if (yourPlace) position = `You're **#${yourPlace}** with **${you.total_fish}** fishy earned`;
+    else if (you?.total_fish) position = `You've earned **${you.total_fish}** fishy, but you're too far down to place yet`;
 
     const embed = new EmbedBuilder()
       .setColor(colour)
       .setTitle("Fishy Leaderboard 🎣")
       .setDescription(
-        top.map(({ name, total }, i) => `${MEDALS[i] ?? `**${i + 1}.**`} ${escapeMarkdown(name)}: **${total}** fishy`).join("\n"),
+        top.map(({ name, total }, i) => `${MEDALS[i] ?? `**${i + 1}.**`} ${escapeMarkdown(name)}: **${total}** fishy earned`).join("\n"),
       )
       .addFields({ name: "Your position", value: position })
       .setFooter({ text: interaction.guild.name })

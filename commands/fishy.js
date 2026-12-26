@@ -40,12 +40,12 @@ module.exports = {
       return interaction.editReply({ embeds: [wait] });
     }
 
-    const total = await db.addCatch(target.id, type, amount);
+    const current = await db.addCatch(target.id, type, amount);
     const embed = new EmbedBuilder()
       .setColor(colour)
       .setTitle(group.catch.replace("{amount}", amount))
       .addFields({ name: "Mr. Fish says...", value: `> ${pun}` })
-      .setFooter({ text: `${target.username} has ${total} fishy`, iconURL: target.displayAvatarURL() })
+      .setFooter({ text: `${target.username} has ${current} fishy`, iconURL: target.displayAvatarURL() })
       .setTimestamp();
     const message = await interaction.editReply({ embeds: [embed] });
 

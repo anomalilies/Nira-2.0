@@ -25,8 +25,8 @@ module.exports = {
       .setTitle("Fishy Stats 🎣")
       .setDescription(
         [
-          `Total fishy: **${stats.total_fish}**`,
-          `Fishy to spend: **${stats.total_fish - stats.fish_spent}**`,
+          `Current fishy: **${stats.total_fish - stats.fish_spent}**`,
+          `Total earned: **${stats.total_fish}**`,
           `Fishy gifted: **${stats.fish_gifted}**`,
           `Times fished: **${stats.times_fished}**`,
           `Biggest fish: **${stats.biggest_fish}**`,
