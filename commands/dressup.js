@@ -10,7 +10,7 @@ const {
 } = require("discord.js");
 const db = require("../db");
 const { PAGE, draw } = require("../dressup/draw");
-const { HAIR, REQUIRED, TABS, choices, put, random } = require("../dressup/rules");
+const { ACCESSORIES, HAIR, REQUIRED, TABS, choices, put, random } = require("../dressup/rules");
 const { SHOP, itemFor } = require("../dressup/shop");
 const { fromFileName, toFileName } = require("../dressup/state");
 
@@ -45,6 +45,14 @@ function list(outfit, category, wallet) {
   }));
 }
 
+// " (L)" or " (R)" for accessories that go on one side. Eyepatches come as three left, then three right
+const firstPatch = ACCESSORIES.findIndex(({ name }) => name === "eyepatch");
+function sideOf(i) {
+  const { name } = ACCESSORIES[i];
+  if (name.startsWith("left") || (name === "eyepatch" && i < firstPatch + 3)) return " (L)";
+  return name.startsWith("right") || name === "eyepatch" ? " (R)" : "";
+}
+
 // The whole message: picture, menus and buttons
 async function render({ user, name, outfit, category, page = 0, wallet, notice, buying }) {
   // These stay the same between updates. If they changed, clicking just as the picture updates would fail
@@ -75,7 +83,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
           .setPlaceholder(pages > 1 ? `Pick a number (page ${page + 1} of ${pages})` : "Pick a number")
           .addOptions(
             shown.map((choice) => ({
-              label: String(choice.label),
+              label: `${choice.label}${category === "accessories" ? sideOf(choice.i) : ""}`,
               value: String(choice.i),
               ...(choice.locked
                 ? { description: `🔒 ${SHOP[itemFor[choice.i]].price} fishy to unlock` }
