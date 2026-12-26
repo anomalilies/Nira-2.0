@@ -20,7 +20,7 @@ module.exports = {
     );
     embed
       .setTitle("Request Data Deletion")
-      .setDescription("Are you sure you'd like to delete your fishy data?\nYou won't be able to recover this!");
+      .setDescription("Are you sure you'd like to delete your fishy data, including anything you've unlocked for `/dressup`?\nYou won't be able to recover this!");
     const message = await interaction.reply({ embeds: [embed], components: [row], flags: MessageFlags.Ephemeral });
 
     const click = await message.awaitMessageComponent({ time: 60000 }).catch(() => null);

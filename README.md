@@ -4,6 +4,7 @@ Nira-chan, trimmed down. In every server:
 
 - slash commands (`/help` lists them)
 - the fishing game, if you give it a database. Scores and the two-hour wait are shared by all servers, but each leaderboard shows only that server's members
+- `/dressup`, which uses the art and rules from the dress-up website. Some accessories are unlocked with fishy: prices are in `dressup/shop.js`. After changing the website, run `node tools/update-dressup.js path/to/index.html` to copy the changes over
 
 Only in the home server, set in `config.json`:
 

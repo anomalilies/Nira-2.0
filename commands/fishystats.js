@@ -26,6 +26,7 @@ module.exports = {
       .setDescription(
         [
           `Total fishy: **${stats.total_fish}**`,
+          `Fishy to spend: **${stats.total_fish - stats.fish_spent}**`,
           `Fishy gifted: **${stats.fish_gifted}**`,
           `Times fished: **${stats.times_fished}**`,
           `Biggest fish: **${stats.biggest_fish}**`,

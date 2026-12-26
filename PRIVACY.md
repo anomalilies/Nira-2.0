@@ -1,8 +1,8 @@
-**Last updated: 24 December 2026**
+**Last updated: 26 December 2026**
 
 **What Nira uses**
 - **Joining and leaving:** when you join or leave the ZUTOMAYO ZONE server, Nira will post your username in a log channel for the moderators. It stays there until a moderator deletes it.
-- **Fishing game:** if you fish, or someone fishes for you, Nira will save your Discord user ID, your scores and when you last fished. Your scores are shared across every server Nira is in.
+- **Fishing game:** if you fish, or someone fishes for you, Nira will save your Discord user ID, your scores, when you last fished and anything you unlock with your fish. Your scores are shared across every server Nira is in.
 - **Commands:** Nira uses what you type, plus your name and picture, to reply. This data will not be saved to a database. If a command fails, some details may appear in temporary error logs.
 
 Nira doesn't read non-command messages.

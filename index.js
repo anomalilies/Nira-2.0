@@ -73,7 +73,13 @@ client.on(Events.GuildMemberRemove, (member) =>
 // Slash commands: one file each in the commands folder. Delete a file to remove its command
 const commands = new Map();
 for (const file of fs.readdirSync(path.join(__dirname, "commands")).filter((name) => name.endsWith(".js"))) {
-  const command = require(path.join(__dirname, "commands", file));
+  let command;
+  try {
+    command = require(path.join(__dirname, "commands", file));
+  } catch (error) {
+    console.error(`Skipping commands/${file}, which couldn't load:`, error.message); // the rest of the bot still works
+    continue;
+  }
   if (command.needsDatabase && !db.enabled) continue;
   // Servers only: not in DMs, and not for people who add the app to just their own account
   command.data.setContexts(InteractionContextType.Guild).setIntegrationTypes(ApplicationIntegrationType.GuildInstall);
@@ -81,6 +87,19 @@ for (const file of fs.readdirSync(path.join(__dirname, "commands")).filter((name
 }
 
 client.on(Events.InteractionCreate, async (interaction) => {
+  if (interaction.isMessageComponent()) {
+    // Menus and buttons that belong to a command start with its name. The rest are handled inside their own command
+    const command = commands.get(interaction.customId.split(":")[0]);
+    if (!command?.component || !interaction.inCachedGuild()) return;
+    try {
+      await command.component(interaction);
+    } catch (error) {
+      console.error(`/${command.data.name} button failed:`, error);
+      const reply = { content: "Something went wrong there. Please try again!", flags: MessageFlags.Ephemeral };
+      await (interaction.deferred || interaction.replied ? interaction.followUp(reply) : interaction.reply(reply)).catch(() => {});
+    }
+    return;
+  }
   if (!interaction.isChatInputCommand()) return;
   if (!interaction.inCachedGuild()) {
     // The commands were added but the bot wasn't, which happens when an invite link leaves out the bot scope

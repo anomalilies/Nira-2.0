@@ -23,6 +23,8 @@ async function setup() {
       ${TYPES.map((type) => `${type} INTEGER NOT NULL DEFAULT 0`).join(", ")},
       last_fish    TIMESTAMPTZ
     )`);
+  await pool.query("ALTER TABLE fishy ADD COLUMN IF NOT EXISTS fish_spent INTEGER NOT NULL DEFAULT 0");
+  await pool.query("CREATE TABLE IF NOT EXISTS dressup_unlocks (user_id TEXT, item TEXT, PRIMARY KEY (user_id, item))");
 }
 
 async function getStats(userId) {
@@ -76,6 +78,33 @@ async function getTop(limit, offset) {
   return rows;
 }
 
-const deleteStats = (userId) => pool.query("DELETE FROM fishy WHERE user_id = $1", [userId]);
+// Which dress-up accessories someone has unlocked
+async function getUnlocks(userId) {
+  const { rows } = await pool.query("SELECT item FROM dressup_unlocks WHERE user_id = $1", [userId]);
+  return rows.map((row) => row.item);
+}
 
-module.exports = { enabled: Boolean(pool), TYPES, setup, getStats, getTop, nextFish, takeTurn, addCatch, deleteStats };
+// Spend fishy on an accessory. One statement, so it can't take the fishy without giving the item.
+// total_fish isn't touched, so spending never moves anyone down the leaderboard
+async function unlock(userId, item, price) {
+  try {
+    const { rows } = await pool.query(
+      `WITH paid AS (
+         UPDATE fishy SET fish_spent = fish_spent + $3
+         WHERE user_id = $1 AND total_fish - fish_spent >= $3
+         RETURNING user_id
+       )
+       INSERT INTO dressup_unlocks (user_id, item) SELECT user_id, $2 FROM paid RETURNING item`,
+      [userId, item, price],
+    );
+    return rows.length > 0;
+  } catch (error) {
+    if (error.code === "23505") return true; // a double click: already unlocked, and the second payment is undone
+    throw error;
+  }
+}
+
+const deleteStats = (userId) =>
+  pool.query("WITH unlocks AS (DELETE FROM dressup_unlocks WHERE user_id = $1) DELETE FROM fishy WHERE user_id = $1", [userId]);
+
+module.exports = { enabled: Boolean(pool), TYPES, setup, getStats, getTop, nextFish, takeTurn, addCatch, getUnlocks, unlock, deleteStats };
