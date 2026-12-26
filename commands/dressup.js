@@ -10,10 +10,12 @@ const {
 } = require("discord.js");
 const db = require("../db");
 const { PAGE, draw } = require("../dressup/draw");
-const { ACCESSORIES, HAIR, REQUIRED, TABS, choices, put, random } = require("../dressup/rules");
+const { ACCESSORIES, ART, HAIR, TABS, blank, choices, put, random } = require("../dressup/rules");
 const { SHOP, itemFor } = require("../dressup/shop");
 const { fromFileName, toFileName } = require("../dressup/state");
 
+// Everyone keeps these. They can be swapped, but not taken off
+const ALWAYS_ON = Object.keys(blank()); // head, eyes, eyebrows, mouth, body, arms and shoes
 const capital = (text) => text[0].toUpperCase() + text.slice(1);
 
 // What someone has unlocked and can spend. Without a database everything is free
@@ -28,6 +30,46 @@ function randomOutfit(wallet) {
   const outfit = random();
   outfit.accessories = (outfit.accessories ?? []).filter((i) => !isLocked(i, wallet));
   return outfit;
+}
+
+const pickFrom = (options) => options[Math.floor(Math.random() * options.length)];
+
+// Change one category and leave the rest of the character alone
+function randomise(outfit, category, wallet) {
+  if (category === "accessories") {
+    const before = JSON.stringify([...(outfit.accessories ?? [])].sort());
+    for (let tries = 0; tries < 30; tries++) {
+      let next = { ...outfit, accessories: [] };
+      for (const i of randomOutfit(wallet).accessories) {
+        if (!choices(next, category).find((choice) => choice.i === i).blocked) next = put(next, category, i);
+      }
+      if (next.accessories.length && JSON.stringify([...next.accessories].sort()) !== before) return next;
+    }
+    return outfit;
+  }
+
+  // The website's own odds, so hijabs don't keep hiding everyone's hair
+  if (category === "face") {
+    let face = outfit.face;
+    while (face === outfit.face) face = random().face;
+    return put(outfit, category, face);
+  }
+
+  let options = choices(outfit, category).filter((choice) => !choice.blocked && !choice.worn);
+  const matching = (test) => {
+    const matches = options.filter(({ i }) => test(i));
+    if (matches.length) options = matches;
+  };
+  // Skin matches the head, and hair matches the colour of the rest of the hair
+  const dark = outfit.face >= 3 ? 1 : 0;
+  if (category === "body") matching((i) => Math.floor(i / 2) === dark);
+  if (category === "arms") matching((i) => (i < 40 ? Math.floor(i / 4) % 2 : i % 2) === dark);
+  if (HAIR.includes(category)) {
+    const shade = (id, i) => Math.floor(i / (ART[id].length / 3));
+    const other = HAIR.find((id) => id !== category && outfit[id] !== undefined);
+    if (other) matching((i) => shade(category, i) === shade(other, outfit[other]));
+  }
+  return options.length ? put(outfit, category, pickFrom(options).i) : outfit;
 }
 
 // Everything in a category, in the order it's numbered in the picture
@@ -70,11 +112,13 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
   const lines = [`**${escapeMarkdown(name)}**'s character`];
   const buttons = [];
   let shown = [];
+  let stuck = false; // hair, while a hijab is on
 
   if (category) {
     const all = list(outfit, category, wallet);
     const pages = Math.ceil(all.length / PAGE);
-    if (all[0].blocked && HAIR.includes(category)) lines.push("Hair is tucked away under a hijab. Pick a different head to change it.");
+    stuck = HAIR.includes(category) && all[0].blocked;
+    if (stuck) lines.push("Hair is tucked away under a hijab. Pick a different head to change it.");
     shown = all.slice(page * PAGE, (page + 1) * PAGE);
     rows.push(
       new ActionRowBuilder().addComponents(
@@ -87,7 +131,7 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
               value: String(choice.i),
               ...(choice.locked
                 ? { description: `🔒 ${SHOP[itemFor[choice.i]].price} fishy to unlock` }
-                : choice.worn && !REQUIRED.includes(category)
+                : choice.worn && !ALWAYS_ON.includes(category)
                   ? { description: "Wearing now. Pick again to take it off" }
                   : {}),
             })),
@@ -117,7 +161,12 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
     rows.push(
       new ActionRowBuilder().addComponents(
         ...buttons,
-        button("random", "🎲 Randomise", ButtonStyle.Primary),
+        ...(category
+          ? [
+              button("random", `🎲 Randomise ${TABS.find(({ id }) => id === category).name}`, ButtonStyle.Primary, "tab").setDisabled(stuck),
+              button("random", "🎲 Everything", ButtonStyle.Secondary, "all"),
+            ]
+          : [button("random", "🎲 Randomise", ButtonStyle.Primary, "all")]),
         button("done", "Done", ButtonStyle.Success),
       ),
     );
@@ -129,6 +178,12 @@ async function render({ user, name, outfit, category, page = 0, wallet, notice, 
     attachments: [],
     components: rows,
   };
+}
+
+// The page with whatever is being worn
+function pageOf({ outfit, category, wallet }) {
+  const worn = list(outfit, category, wallet).findIndex((choice) => choice.worn);
+  return Math.floor(Math.max(worn, 0) / PAGE);
 }
 
 // The newest version of each recent character. Older ones are read back from their picture's file name
@@ -156,12 +211,12 @@ async function update(interaction, state) {
 
   view.wallet = await getWallet(user);
   if (action === "random") {
-    view.outfit = randomOutfit(view.wallet);
+    const only = extra === "tab" && view.category;
+    view.outfit = only ? randomise(view.outfit, only, view.wallet) : randomOutfit(view.wallet);
+    if (only) view.page = pageOf(view);
   } else if (action === "open") {
     view.category = interaction.values[0];
-    // Start on the page with whatever is being worn
-    const worn = list(view.outfit, view.category, view.wallet).findIndex((choice) => choice.worn);
-    view.page = Math.floor(Math.max(worn, 0) / PAGE);
+    view.page = pageOf(view);
   } else if (action === "turn" && view.category) {
     const last = Math.ceil(list(view.outfit, view.category, view.wallet).length / PAGE) - 1;
     view.page = Math.min(Math.max(view.page + (extra === "next" ? 1 : -1), 0), last);
@@ -181,7 +236,7 @@ async function update(interaction, state) {
     } else if (choice.worn && view.category === "accessories") {
       view.outfit.accessories = view.outfit.accessories.filter((n) => n !== i);
     } else if (choice.worn) {
-      if (!REQUIRED.includes(view.category)) delete view.outfit[view.category];
+      if (!ALWAYS_ON.includes(view.category)) delete view.outfit[view.category];
     } else {
       view.outfit = put(view.outfit, view.category, i);
     }
