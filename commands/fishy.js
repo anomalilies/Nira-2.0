@@ -51,7 +51,6 @@ module.exports = {
     const message = await interaction.editReply({ embeds: [embed] });
 
     // Just decoration, so don't mind if the bot isn't allowed to react here
-    const reaction = interaction.client.emojis.cache.has(group.reaction) ? group.reaction : "🎣";
-    await message.react(reaction).catch(() => {});
+    await message.react(group.reaction).catch(() => {});
   },
 };

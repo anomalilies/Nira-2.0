@@ -9,7 +9,7 @@
       "You caught an old shoe! Gross! Put your foot down and say NO to littering!"
     ],
     "weight": 3,
-    "reaction": "753491840321323039",
+    "reaction": "🥾",
     "type": "totalTrash"
   }, {
     "catch": "Caught trash! 🥫 Better luck next time.",
@@ -21,7 +21,7 @@
       "You caught an empty can! Nasty! You can't throw it back in!"
     ],
     "weight": 3,
-    "reaction": "753491840321323039",
+    "reaction": "🥫",
     "type": "totalTrash"
   }, {
     "catch": "Caught trash! 🚗 Better luck next time.",
@@ -33,7 +33,7 @@
       "You caught a tire! Blech! Roll on over to the dump and drop it off!"
     ],
     "weight": 3,
-    "reaction": "753491840321323039",
+    "reaction": "🚗",
     "type": "totalTrash"
   }, {
     "catch": "Caught only {amount} fishy! 🎣",
@@ -46,7 +46,7 @@
       "I caught a sea bass! What?! You again?!"
     ],
     "weight": 2,
-    "reaction": "753491840321323039",
+    "reaction": "🎣",
     "type": "totalCommon",
     "min": 1,
     "max": 1
@@ -209,7 +209,7 @@
       "I got some seaweed! I just couldn't kelp myself!"
     ],
     "weight": 58,
-    "reaction": "753491840380174407",
+    "reaction": "🎣",
     "type": "totalCommon",
     "min": 2,
     "max": 29
@@ -285,7 +285,7 @@
       "Woohoo! Woohoo! I caught a king salmon! Where are his horses and men?"
     ],
     "weight": 20,
-    "reaction": "753491840656998432",
+    "reaction": "🐡",
     "type": "totalUncommon",
     "min": 30,
     "max": 99
@@ -335,7 +335,7 @@
       "I got a Venus' flower basket! Why was she picking flowers here?"
     ],
     "weight": 10,
-    "reaction": "753491840820314142",
+    "reaction": "🐠",
     "type": "totalRare",
     "min": 100,
     "max": 399
@@ -368,7 +368,7 @@
       "WOW!!! I caught an arapaima! This thing is huge!"
     ],
     "weight": 1,
-    "reaction": "753491840673775666",
+    "reaction": "🐬",
     "type": "totalLegendary",
     "min": 400,
     "max": 750
