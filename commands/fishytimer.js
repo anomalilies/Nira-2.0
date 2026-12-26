@@ -5,6 +5,7 @@ const { getAuthorData } = require("../util");
 
 module.exports = {
   needsDatabase: true,
+  anywhere: true,
   data: new SlashCommandBuilder().setName("fishytimer").setDescription("Check when you can next fish."),
   async execute(interaction) {
     const next = db.nextFish(await db.getStats(interaction.user.id));

@@ -13,6 +13,7 @@ const { PAGE, draw } = require("../dressup/draw");
 const { ACCESSORIES, ART, HAIR, TABS, blank, choices, put, random } = require("../dressup/rules");
 const { SHOP, itemFor } = require("../dressup/shop");
 const { fromFileName, toFileName } = require("../dressup/state");
+const { getAuthorData } = require("../util");
 
 // Everyone keeps these. They can be swapped, but not taken off
 const ALWAYS_ON = Object.keys(blank()).filter((id) => id !== "eyebrows"); // head, eyes, mouth, body, arms and shoes
@@ -198,7 +199,7 @@ async function update(interaction, state) {
     return interaction.followUp({ content: "This character is from an older version. Use `/dressup` to make a new one!", flags: MessageFlags.Ephemeral }).then(() => state);
   }
   if (state.finished) return state;
-  const name = interaction.member.displayName;
+  const { name } = getAuthorData(interaction);
   const view = { user, name, ...state };
 
   if (action === "done") {
@@ -260,6 +261,7 @@ async function update(interaction, state) {
 }
 
 module.exports = {
+  anywhere: true,
   data: new SlashCommandBuilder().setName("dressup").setDescription("Get a random character, then dress them up!"),
 
   async execute(interaction) {
@@ -267,7 +269,7 @@ module.exports = {
     const wallet = await getWallet(interaction.user.id);
     const { attachments, ...message } = await render({
       user: interaction.user.id,
-      name: interaction.member.displayName,
+      name: getAuthorData(interaction).name,
       outfit: randomOutfit(wallet),
       wallet,
     });

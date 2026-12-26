@@ -70,6 +70,15 @@ client.on(Events.GuildMemberRemove, (member) =>
   log(member, `**${escapeMarkdown(member.user.username)}** left... ${emoji(client, emojis.wail, "😢")}`),
 );
 
+// Most commands only work in servers Nira has been added to. The ones marked "anywhere" also work for people
+// who add her to their own account, in any server or DM
+function setWhere({ data }, anywhere) {
+  const { Guild, BotDM, PrivateChannel } = InteractionContextType;
+  const { GuildInstall, UserInstall } = ApplicationIntegrationType;
+  data.setContexts(...(anywhere ? [Guild, BotDM, PrivateChannel] : [Guild]));
+  data.setIntegrationTypes(...(anywhere ? [GuildInstall, UserInstall] : [GuildInstall]));
+}
+
 // Slash commands: one file each in the commands folder. Delete a file to remove its command
 const commands = new Map();
 for (const file of fs.readdirSync(path.join(__dirname, "commands")).filter((name) => name.endsWith(".js"))) {
@@ -81,8 +90,7 @@ for (const file of fs.readdirSync(path.join(__dirname, "commands")).filter((name
     continue;
   }
   if (command.needsDatabase && !db.enabled) continue;
-  // Servers only: not in DMs, and not for people who add the app to just their own account
-  command.data.setContexts(InteractionContextType.Guild).setIntegrationTypes(ApplicationIntegrationType.GuildInstall);
+  setWhere(command, command.anywhere);
   commands.set(command.data.name, command);
 }
 
@@ -90,7 +98,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
   if (interaction.isMessageComponent()) {
     // Menus and buttons that belong to a command start with its name. The rest are handled inside their own command
     const command = commands.get(interaction.customId.split(":")[0]);
-    if (!command?.component || !interaction.inCachedGuild()) return;
+    if (!command?.component || (!command.anywhere && !interaction.inCachedGuild())) return;
     try {
       await command.component(interaction);
     } catch (error) {
@@ -101,7 +109,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
     return;
   }
   if (!interaction.isChatInputCommand()) return;
-  if (!interaction.inCachedGuild()) {
+  if (!interaction.inCachedGuild() && !commands.get(interaction.commandName)?.anywhere) {
     // The commands were added but the bot wasn't, which happens when an invite link leaves out the bot scope
     const content = "I'm not in this server properly yet. Please ask an admin to add me again.";
     return interaction.reply({ content, flags: MessageFlags.Ephemeral }).catch(() => {});
@@ -146,7 +154,14 @@ client.once(Events.ClientReady, async () => {
 
   try {
     const all = [...commands.values()];
-    await client.application.commands.set(all.filter((command) => !command.onlyIn).map((command) => command.data));
+    const shared = all.filter((command) => !command.onlyIn);
+    const register = () => client.application.commands.set(shared.map((command) => command.data));
+    await register().catch((error) => {
+      // Discord refuses these if User Install is off, so carry on with servers only
+      console.warn(`Couldn't offer commands outside servers (${error.message}). Turn on User Install on the Installation page of the Developer Portal, then restart.`);
+      shared.forEach((command) => setWhere(command, false));
+      return register();
+    });
     for (const id of new Set(all.map((command) => command.onlyIn).filter(Boolean))) await addServerCommands(client.guilds.cache.get(id));
     console.log(`${commands.size} slash commands ready in ${client.guilds.cache.size} server(s)`);
   } catch (error) {

@@ -17,6 +17,7 @@ function castLine() {
 
 module.exports = {
   needsDatabase: true,
+  anywhere: true,
   data: new SlashCommandBuilder()
     .setName("fishy")
     .setDescription("Go fishing!")

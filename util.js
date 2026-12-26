@@ -8,7 +8,7 @@ function emoji(client, custom, fallback) {
 function getAuthorData(interaction) {
   const { member, user } = interaction;
   return {
-    name: member?.displayName ?? user.username,
+    name: member?.displayName ?? member?.nick ?? user.displayName, // where Nira isn't a member, there's less to go on
     iconURL: (member?.displayAvatarURL ? member : user).displayAvatarURL(),
   };
 }

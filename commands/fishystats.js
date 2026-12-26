@@ -4,6 +4,7 @@ const db = require("../db");
 
 module.exports = {
   needsDatabase: true,
+  anywhere: true,
   data: new SlashCommandBuilder()
     .setName("fishystats")
     .setDescription("Group your previous catches by type.")

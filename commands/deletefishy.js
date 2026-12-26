@@ -5,6 +5,7 @@ const { getAuthorData } = require("../util");
 
 module.exports = {
   needsDatabase: true,
+  anywhere: true,
   data: new SlashCommandBuilder().setName("deletefishy").setDescription("Delete your fishing data."),
   async execute(interaction) {
     const embed = new EmbedBuilder().setColor(colour).setAuthor(getAuthorData(interaction));
